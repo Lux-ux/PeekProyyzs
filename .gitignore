@@ -6,3 +6,15 @@ release/
 coverage/
 *.log
 *.part
+# Dependencies and generated output
+node_modules/
+out/
+release/
+coverage/
+playwright-report/
+test-results/
+
+# Local environment and logs
+.env
+.env.*
+*.log

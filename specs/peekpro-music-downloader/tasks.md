@@ -1,13 +1,13 @@
 # Implementation Plan
 
-- [ ] 1. 建立工程与质量基线
+- [x] 1. 建立工程与质量基线
   - 创建 Electron + React + TypeScript + Vite 工程。
   - 配置主进程、预加载层和渲染进程的安全边界。
   - 配置 Vitest、Testing Library、Playwright Electron、ESLint 和 TypeScript 检查。
   - 添加开发、测试、构建和打包命令。
   - _Requirement: R12, R13, R14_
 
-- [ ] 2. 先验证 musicSdk 与 LX 音源契约
+- [x] 2. 先验证 musicSdk 与 LX 音源契约
   - 先编写 LX `inited`、`musicUrl`、超时和非法脚本的失败测试。
   - 实现受限 `globalThis.lx` 运行时和进程终止机制。
   - 使用 esbuild 建立现有 `musicSdk` 适配构建。
