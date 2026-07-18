@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
 import { bundleMusicSdkPlatform } from '../../src/music-sdk/bundle-music-sdk.js'
+import { MusicService, parseMusicLink } from '../../src/music-sdk/music-service.js'
 
 const localSdkRoot = process.env.PEEKPRO_MUSIC_SDK_ROOT
 const runOnlineCheck = process.env.PEEKPRO_RUN_ONLINE_MUSIC_SDK === '1'
@@ -27,6 +28,7 @@ describe.runIf(Boolean(localSdkRoot))('本机 musicSdk 兼容性', () => {
 
     const bundledModule = await import(`${pathToFileURL(outputFile).href}?test=${Date.now()}`)
     expect(bundledModule.default.musicSearch.search).toBeTypeOf('function')
+    expect(bundledModule.default.songList.search).toBeTypeOf('function')
     expect(bundledModule.default.getLyric).toBeTypeOf('function')
   })
 
@@ -45,4 +47,35 @@ describe.runIf(Boolean(localSdkRoot))('本机 musicSdk 兼容性', () => {
     const lyricResult = await lyricRequest.promise
     expect(lyricResult.lyric).toContain('[')
   })
+
+  it.runIf(runOnlineCheck)('通过 MusicService 搜索并读取公开歌单', async () => {
+    if (!localSdkRoot) throw new Error('缺少 PEEKPRO_MUSIC_SDK_ROOT')
+    outputDirectory = await mkdtemp(join(tmpdir(), 'peekpro-music-service-online-'))
+    const service = new MusicService(localSdkRoot, join(outputDirectory, 'bundles'))
+
+    const tracks = await service.search('晴天 周杰伦', ['wy'], 5)
+    expect(tracks.length).toBeGreaterThan(0)
+    await expect(service.getLyric(tracks[0]!)).resolves.toContain('[')
+
+    const playlists = await service.searchPlaylists('周杰伦', ['wy'], 5)
+    expect(playlists.length).toBeGreaterThan(0)
+    const searchedPlaylist = await service.getPlaylistById('wy', playlists[0]!.id)
+    expect(searchedPlaylist.tracks.length).toBeGreaterThan(0)
+
+    const playlist = await service.getPlaylist(
+      parseMusicLink('https://music.163.com/playlist?id=3778678')
+    )
+    expect(playlist.name.length).toBeGreaterThan(0)
+    expect(playlist.tracks.length).toBeGreaterThan(0)
+  }, 60_000)
+
+  it.runIf(runOnlineCheck)('聚合其他 musicSdk 平台的搜索结果', async () => {
+    if (!localSdkRoot) throw new Error('缺少 PEEKPRO_MUSIC_SDK_ROOT')
+    outputDirectory = await mkdtemp(join(tmpdir(), 'peekpro-music-service-platforms-'))
+    const service = new MusicService(localSdkRoot, join(outputDirectory, 'bundles'))
+
+    const tracks = await service.search('晴天', ['tx', 'kw', 'kg', 'mg'], 3)
+    const platforms = new Set(tracks.map((track) => track.source))
+    expect(platforms.size).toBeGreaterThanOrEqual(2)
+  }, 60_000)
 })

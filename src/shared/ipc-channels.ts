@@ -1,0 +1,31 @@
+export const ipcChannels = Object.freeze({
+  searchMusic: 'music:search',
+  searchPlaylists: 'music:search-playlists',
+  getPlaylist: 'music:get-playlist',
+  parseLink: 'music:parse-link',
+  getLyric: 'music:get-lyric',
+  listSources: 'source:list',
+  importSource: 'source:import',
+  testSource: 'source:test',
+  setSourceEnabled: 'source:set-enabled',
+  deleteSource: 'source:delete',
+  checkSourceUpdate: 'source:check-update',
+  applySourceUpdate: 'source:apply-update',
+  rollbackSource: 'source:rollback',
+  createDownloadTasks: 'download:create',
+  getQueue: 'download:get-queue',
+  pauseTask: 'download:pause',
+  resumeTask: 'download:resume',
+  cancelTask: 'download:cancel',
+  prioritizeTask: 'download:prioritize',
+  retryFailed: 'download:retry-failed',
+  chooseDirectory: 'dialog:choose-directory',
+  chooseSourceFile: 'dialog:choose-source-file',
+  openPath: 'shell:open-path',
+  getSettings: 'settings:get',
+  updateSettings: 'settings:update',
+  getAppState: 'app:get-state',
+  queueChanged: 'event:queue-changed'
+})
+
+export type IpcChannel = (typeof ipcChannels)[keyof typeof ipcChannels]

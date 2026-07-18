@@ -14,6 +14,11 @@ coverage/
 playwright-report/
 test-results/
 
+# Keep final design evidence, ignore temporary Electron/install profiles
+output/*
+!output/design-qa/
+!output/design-qa/**
+
 # Local environment and logs
 .env
 .env.*

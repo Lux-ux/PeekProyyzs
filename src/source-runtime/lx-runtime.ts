@@ -77,8 +77,43 @@ const vm = require('node:vm')
 
 let requestDispatcher = null
 let httpResponseDispatcher = null
+let activeHttpRequests = 0
+const maximumHttpRequests = 8
+const maximumResponseBytes = 4 * 1024 * 1024
+
+async function readLimitedTextResponse(response) {
+  const declaredLength = Number(response.headers.get('content-length') || 0)
+  if (Number.isFinite(declaredLength) && declaredLength > maximumResponseBytes) {
+    if (response.body) await response.body.cancel()
+    throw new Error('HTTP 响应超过 4 MB')
+  }
+  if (!response.body) return ''
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let receivedBytes = 0
+  let text = ''
+  try {
+    while (true) {
+      const result = await reader.read()
+      if (result.done) break
+      receivedBytes += result.value.byteLength
+      if (receivedBytes > maximumResponseBytes) {
+        await reader.cancel()
+        throw new Error('HTTP 响应超过 4 MB')
+      }
+      text += decoder.decode(result.value, { stream: true })
+    }
+    return text + decoder.decode()
+  } finally {
+    reader.releaseLock()
+  }
+}
 
 function performHttpRequest(requestId, url, serializedOptions) {
+  if (activeHttpRequests >= maximumHttpRequests) {
+    deliverHttpResponse(requestId, '并发 HTTP 请求超过 8 个', null)
+    return
+  }
   let requestOptions = {}
   let parsedUrl
   try {
@@ -125,9 +160,10 @@ function performHttpRequest(requestId, url, serializedOptions) {
     fetchOptions.body = requestOptions.body
   }
 
+  activeHttpRequests += 1
   fetch(parsedUrl, fetchOptions)
     .then(async (response) => {
-      const body = await response.text()
+      const body = await readLimitedTextResponse(response)
       const responseHeaders = {}
       response.headers.forEach((value, name) => {
         responseHeaders[name] = value
@@ -144,7 +180,10 @@ function performHttpRequest(requestId, url, serializedOptions) {
         : error instanceof Error ? error.message : String(error)
       deliverHttpResponse(requestId, message, null)
     })
-    .finally(() => clearTimeout(timer))
+    .finally(() => {
+      activeHttpRequests -= 1
+      clearTimeout(timer)
+    })
 }
 
 function deliverHttpResponse(requestId, errorMessage, response) {
@@ -331,7 +370,13 @@ export async function loadLxSource(
 
   const worker = new Worker(workerSource, {
     eval: true,
-    workerData: { script, timeoutMs: options.timeoutMs }
+    workerData: { script, timeoutMs: options.timeoutMs },
+    resourceLimits: {
+      maxOldGenerationSizeMb: 64,
+      maxYoungGenerationSizeMb: 16,
+      codeRangeSizeMb: 16,
+      stackSizeMb: 4
+    }
   })
 
   let initialized = false

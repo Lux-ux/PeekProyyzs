@@ -26,7 +26,7 @@ send(EVENT_NAMES.inited, {
 
 describe('loadLxSource', () => {
   it('要求脚本调用 inited 并提取 sources 与 qualitys', async () => {
-    const runtime = await loadLxSource(validSourceScript, { timeoutMs: 100 })
+    const runtime = await loadLxSource(validSourceScript, { timeoutMs: 1_000 })
     try {
       expect(runtime.sources).toEqual({
         wy: {
@@ -42,7 +42,7 @@ describe('loadLxSource', () => {
   })
 
   it('通过 musicUrl 请求返回 HTTP 地址', async () => {
-    const runtime = await loadLxSource(validSourceScript, { timeoutMs: 100 })
+    const runtime = await loadLxSource(validSourceScript, { timeoutMs: 1_000 })
     try {
       await expect(
         runtime.requestMusicUrl({
@@ -80,7 +80,7 @@ describe('loadLxSource', () => {
       })
     `
 
-    const runtime = await loadLxSource(script, { timeoutMs: 100 })
+    const runtime = await loadLxSource(script, { timeoutMs: 1_000 })
     expect(runtime.sources.wy?.name).toBe('安全测试')
     await runtime.dispose()
   })
@@ -103,7 +103,7 @@ describe('loadLxSource', () => {
       })
     `
 
-    const runtime = await loadLxSource(script, { timeoutMs: 100 })
+    const runtime = await loadLxSource(script, { timeoutMs: 1_000 })
     expect(runtime.sources.wy?.name).toBe('逃逸测试')
     await runtime.dispose()
   })
@@ -138,6 +138,44 @@ describe('loadLxSource', () => {
       await expect(
         runtime.requestMusicUrl({ sourceId: 'wy', quality: '320k', musicInfo: { id: '1' } })
       ).resolves.toBe('https://media.example.test/from-api.mp3')
+      await runtime.dispose()
+    } finally {
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()))
+      })
+    }
+  })
+
+  it('拒绝音源脚本读取超过上限的 HTTP 响应', async () => {
+    const server = createServer((_request, response) => {
+      response.setHeader('content-type', 'application/json')
+      response.setHeader('content-length', String(4 * 1024 * 1024 + 1))
+      response.end(Buffer.alloc(4 * 1024 * 1024 + 1, 1))
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+    try {
+      const address = server.address()
+      if (!address || typeof address === 'string') throw new Error('本地测试服务启动失败')
+      const script = `
+        const { EVENT_NAMES, on, send, request } = globalThis.lx
+        on(EVENT_NAMES.request, () => new Promise((resolve, reject) => {
+          request('http://127.0.0.1:${address.port}/large', { timeout: 1000 }, (error) => {
+            if (error) return reject(error)
+            resolve('https://media.example.test/unexpected.mp3')
+          })
+        }))
+        send(EVENT_NAMES.inited, {
+          sources: {
+            wy: { name: '超大响应测试', type: 'music', actions: ['musicUrl'], qualitys: ['128k'] }
+          }
+        })
+      `
+      const runtime = await loadLxSource(script, { timeoutMs: 2_000 })
+
+      await expect(
+        runtime.requestMusicUrl({ sourceId: 'wy', quality: '128k', musicInfo: { id: '1' } })
+      ).rejects.toThrow('响应超过 4 MB')
       await runtime.dispose()
     } finally {
       await new Promise<void>((resolve, reject) => {

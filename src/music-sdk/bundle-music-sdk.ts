@@ -1,6 +1,9 @@
 import { mkdir } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { build, type Plugin } from 'esbuild'
+import type { Plugin } from 'esbuild'
+
+const localRequire = createRequire(import.meta.url)
 
 export interface BundleMusicSdkPlatformOptions {
   sdkRoot: string
@@ -16,6 +19,13 @@ export async function bundleMusicSdkPlatform(
   }
 
   await mkdir(dirname(options.outputFile), { recursive: true })
+  const esbuildBinaryPath = resolveExternalFilesystemPath(
+    localRequire.resolve('@esbuild/win32-x64/esbuild.exe')
+  )
+  if (esbuildBinaryPath.includes('.asar.unpacked')) {
+    process.env.ESBUILD_BINARY_PATH = esbuildBinaryPath
+  }
+  const { build } = await import('esbuild')
   await build({
     entryPoints: [join(options.sdkRoot, options.platformId, 'index.js')],
     outfile: options.outputFile,
@@ -24,11 +34,12 @@ export async function bundleMusicSdkPlatform(
     platform: 'node',
     format: 'esm',
     target: 'node20',
-    plugins: [createPeekProHostPlugin()]
+    logLevel: 'silent',
+    plugins: [createPeekProHostPlugin(options.sdkRoot)]
   })
 }
 
-function createPeekProHostPlugin(): Plugin {
+function createPeekProHostPlugin(sdkRoot: string): Plugin {
   return {
     name: 'peekpro-music-sdk-host',
     setup(buildContext) {
@@ -43,6 +54,20 @@ function createPeekProHostPlugin(): Plugin {
       buildContext.onResolve({ filter: /^@renderer\/utils$/ }, () => ({
         path: 'host-renderer-utils',
         namespace: 'peekpro-host'
+      }))
+      buildContext.onResolve(
+        { filter: /^@renderer\/utils\/musicSdk\/kg\/vendors\/infSign\.min$/ },
+        () => ({ path: join(sdkRoot, 'kg', 'vendors', 'infSign.min.js') })
+      )
+      buildContext.onResolve({ filter: /^@common\/utils\/lyricUtils\/kg$/ }, () => ({
+        path: 'host-krc-decoder',
+        namespace: 'peekpro-host'
+      }))
+      buildContext.onResolve({ filter: /^iconv-lite$/ }, () => ({
+        path: resolveExternalFilesystemPath(localRequire.resolve('iconv-lite'))
+      }))
+      buildContext.onResolve({ filter: /^safer-buffer$/ }, () => ({
+        path: resolveExternalFilesystemPath(localRequire.resolve('safer-buffer'))
       }))
 
       buildContext.onLoad(
@@ -66,12 +91,20 @@ function createPeekProHostPlugin(): Plugin {
           contents: `export { decodeName } from 'host-index'`
         })
       )
+      buildContext.onLoad(
+        { filter: /^host-krc-decoder$/, namespace: 'peekpro-host' },
+        () => ({ loader: 'js', contents: hostKrcDecoderModule })
+      )
       buildContext.onResolve(
         { filter: /^host-index$/, namespace: 'peekpro-host' },
         () => ({ path: 'host-index', namespace: 'peekpro-host' })
       )
     }
   }
+}
+
+export function resolveExternalFilesystemPath(filePath: string): string {
+  return filePath.replace(/([\\/])app\.asar([\\/])/i, '$1app.asar.unpacked$2')
 }
 
 const hostIndexModule = `
@@ -161,5 +194,22 @@ export function httpFetch(url, options = {}) {
     promise,
     cancelHttp() { controller.abort() }
   }
+}
+`
+
+const hostKrcDecoderModule = `
+import { inflateSync } from 'node:zlib'
+
+const krcKey = Buffer.from([64, 71, 97, 119, 94, 50, 116, 71, 81, 54, 49, 45, 206, 210, 110, 105])
+
+export function decodeKrc(base64Content) {
+  const encrypted = Buffer.from(String(base64Content), 'base64')
+  if (encrypted.length <= 4) throw new Error('KRC 内容无效')
+  const payload = Buffer.from(encrypted.subarray(4))
+  for (let index = 0; index < payload.length; index += 1) {
+    payload[index] = payload[index] ^ krcKey[index % krcKey.length]
+  }
+  const lyric = inflateSync(payload).toString('utf8')
+  return { lyric, tlyric: '', rlyric: '', lxlyric: '' }
 }
 `

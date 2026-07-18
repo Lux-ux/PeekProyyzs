@@ -1,11 +1,17 @@
-import { win32 } from 'node:path'
+import { dirname, win32 } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { BrowserWindowConstructorOptions } from 'electron'
+
+export function resolveMainDirectory(moduleUrl: string): string {
+  if (!moduleUrl.trim()) throw new Error('主进程模块 URL 不能为空')
+  return dirname(fileURLToPath(moduleUrl))
+}
 
 export function resolvePreloadPath(mainDirectory: string): string {
   if (!mainDirectory.trim()) {
     throw new Error('主进程目录不能为空')
   }
-  return win32.join(mainDirectory, '..', 'preload', 'index.mjs')
+  return win32.join(mainDirectory, '..', 'preload', 'index.cjs')
 }
 
 export function createWindowOptions(preloadPath: string): BrowserWindowConstructorOptions {

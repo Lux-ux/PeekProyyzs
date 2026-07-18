@@ -1,0 +1,158 @@
+[
+  {
+    "label": "搜索结果 1180x760",
+    "clientWidth": 1180,
+    "scrollWidth": 1180,
+    "clientHeight": 760,
+    "scrollHeight": 760,
+    "devicePixelRatio": 1,
+    "pageContent": {
+      "clientWidth": 1015,
+      "scrollWidth": 1015
+    },
+    "sourceToolbar": null,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "长歌单详情 1180x760",
+    "clientWidth": 1180,
+    "scrollWidth": 1180,
+    "clientHeight": 760,
+    "scrollHeight": 760,
+    "devicePixelRatio": 1,
+    "pageContent": {
+      "clientWidth": 1015,
+      "scrollWidth": 1015
+    },
+    "sourceToolbar": null,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "批量队列 1180x760",
+    "clientWidth": 1180,
+    "scrollWidth": 1180,
+    "clientHeight": 760,
+    "scrollHeight": 760,
+    "devicePixelRatio": 1,
+    "pageContent": {
+      "clientWidth": 1030,
+      "scrollWidth": 1030
+    },
+    "sourceToolbar": null,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "音源操作列 1180x760",
+    "clientWidth": 1180,
+    "scrollWidth": 1180,
+    "clientHeight": 760,
+    "scrollHeight": 760,
+    "devicePixelRatio": 1,
+    "pageContent": {
+      "clientWidth": 1030,
+      "scrollWidth": 1030
+    },
+    "sourceToolbar": {
+      "clientWidth": 990,
+      "scrollWidth": 990,
+      "left": 170,
+      "right": 1160,
+      "buttons": [
+        {
+          "left": 170,
+          "right": 284,
+          "width": 114
+        },
+        {
+          "left": 292,
+          "right": 435.859375,
+          "width": 143.859375
+        },
+        {
+          "left": 443.859375,
+          "right": 577.859375,
+          "width": 134
+        }
+      ]
+    },
+    "horizontalOverflow": false
+  },
+  {
+    "label": "搜索结果 960x640 125%",
+    "clientWidth": 768,
+    "scrollWidth": 768,
+    "clientHeight": 512,
+    "scrollHeight": 512,
+    "devicePixelRatio": 1.25,
+    "pageContent": {
+      "clientWidth": 698,
+      "scrollWidth": 698
+    },
+    "sourceToolbar": null,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "长歌单 960x640 125%",
+    "clientWidth": 768,
+    "scrollWidth": 768,
+    "clientHeight": 512,
+    "scrollHeight": 512,
+    "devicePixelRatio": 1.25,
+    "pageContent": {
+      "clientWidth": 698,
+      "scrollWidth": 698
+    },
+    "sourceToolbar": null,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "长歌单 960x640 150%",
+    "clientWidth": 640,
+    "scrollWidth": 640,
+    "clientHeight": 427,
+    "scrollHeight": 427,
+    "devicePixelRatio": 1.5,
+    "pageContent": {
+      "clientWidth": 572,
+      "scrollWidth": 572
+    },
+    "sourceToolbar": null,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "音源操作列 960x640 150%",
+    "clientWidth": 640,
+    "scrollWidth": 640,
+    "clientHeight": 427,
+    "scrollHeight": 427,
+    "devicePixelRatio": 1.5,
+    "pageContent": {
+      "clientWidth": 572,
+      "scrollWidth": 572
+    },
+    "sourceToolbar": {
+      "clientWidth": 548,
+      "scrollWidth": 548,
+      "left": 70,
+      "right": 618,
+      "buttons": [
+        {
+          "left": 70,
+          "right": 183.33333587646484,
+          "width": 113.33333587646484
+        },
+        {
+          "left": 191.33334350585938,
+          "right": 334.5208435058594,
+          "width": 143.1875
+        },
+        {
+          "left": 342.5208435058594,
+          "right": 475.85418701171875,
+          "width": 133.33334350585938
+        }
+      ]
+    },
+    "horizontalOverflow": false
+  }
+]

@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['out', 'release', 'coverage', 'node_modules'] },
+  { ignores: ['out', 'output', 'release', 'coverage', 'node_modules'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -26,6 +26,15 @@ export default tseslint.config(
     files: ['src/main/**/*.ts', 'src/preload/**/*.ts', 'src/source-runtime/**/*.ts', 'src/music-sdk/**/*.ts', 'src/downloader/**/*.ts', 'src/queue/**/*.ts', 'src/storage/**/*.ts', 'tests/**/*.ts'],
     languageOptions: {
       globals: globals.node
+    }
+  },
+  {
+    files: ['scripts/**/*.cjs'],
+    languageOptions: {
+      globals: globals.node
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off'
     }
   }
 )
