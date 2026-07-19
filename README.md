@@ -10,6 +10,7 @@
 
 - [直接下载 Windows x64 安装包（v0.1.0）](https://github.com/Lux-ux/PeekProyyzs/releases/download/v0.1.0/PeekPro-Music-Downloader-Setup-0.1.0.exe)
 - [查看全部发布版本](https://github.com/Lux-ux/PeekProyyzs/releases)
+- [PeekPro 新手一键配置图文教程](docs/PeekPro-新手一键配置教程.md)
 
 | 项目 | 信息 |
 | --- | --- |

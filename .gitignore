@@ -13,6 +13,7 @@ release/
 coverage/
 playwright-report/
 test-results/
+scripts/__pycache__/
 
 # Keep final design evidence, ignore temporary Electron/install profiles
 output/*
