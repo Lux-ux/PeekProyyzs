@@ -1,10 +1,24 @@
 # PeekProyyzs
 
-> 原项目定位：基于养老的 PeekPro 壳子，二次开发音乐下载插件。
+> 原项目定位：基于羊老的 PeekPro 壳子，二次开发音乐下载插件。
 
 基于 PeekPro 使用场景开发的独立 Windows 音乐下载助手。项目复用本机 PeekPro `musicSdk` 数据，并支持兼容 LX Music 契约的自定义音源；它不修改 PeekPro EXE、Hive、账号、Cookie 或 Token。
 
 > 当前实现是独立的 Electron 桌面程序，不是对 PeekPro 二进制文件的补丁，也不包含绕过 DRM、付费验证或访问控制的能力。
+
+## 下载
+
+- [直接下载 Windows x64 安装包（v0.1.0）](https://github.com/Lux-ux/PeekProyyzs/releases/download/v0.1.0/PeekPro-Music-Downloader-Setup-0.1.0.exe)
+- [查看全部发布版本](https://github.com/Lux-ux/PeekProyyzs/releases)
+
+| 项目 | 信息 |
+| --- | --- |
+| 当前版本 | `v0.1.0` |
+| 支持平台 | Windows x64 |
+| 文件大小 | 138,254,834 字节（约 131.85 MiB） |
+| SHA-256 | `18E64A31F6140112C7832734C624D755823A11BC12B5BDFD8463F4DC07BE9152` |
+
+> 安装包尚未配置商业代码签名证书，Windows 可能显示“未知发布者”。请从本仓库 Releases 下载，并在安装前核对 SHA-256。
 
 ## 技术概览
 
